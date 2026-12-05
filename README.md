@@ -15,7 +15,7 @@ the PDF viewer jumps to that page.
   its name or type. Processing runs in the background and the dashboard shows live status
   (`Parsing` → `Indexing` → `Ready`, or `Failed` with a reason and a Retry button).
 - **Question answering over your document (RAG):** semantic search over the document's chunks, then
-  an answer from Llama 3.1 8B (via Groq) streamed word by word. Every answer lists the pages it
+  an answer from gpt-oss-20b (via Groq) streamed word by word. Every answer lists the pages it
   drew on, and inline references like "(p. 4)" become clickable citation chips.
 - **Click a citation to jump** the split-screen PDF viewer to that page.
 - **Honest refusals:** if nothing in the document is relevant enough, it says so instead of guessing,
@@ -34,7 +34,7 @@ Express API ────────────────► FastAPI AI servi
  rate limits, SSE relay              │                      │
    │                                 ▼                      ▼
    ▼                         MongoDB Atlas Vector      Groq API
-MongoDB Atlas                Search (chunks +          (Llama 3.1 8B)
+MongoDB Atlas                Search (chunks +          (gpt-oss-20b)
  users, documents,           384-dim embeddings)
  conversations, GridFS (PDF bytes)
 ```
@@ -189,7 +189,7 @@ says exactly what's wrong, and `/health` reports `degraded`.
 
 ```bash
 cd backend-express && npm test                                   # 40 tests: auth, ownership (two users), uploads, delete, retry, stream relay, rate limits
-cd backend-fastapi && pip install -r requirements-dev.txt && python -m pytest   # 24 tests: chunking, scanned-page detection, threshold refusal, retrieval, errors
+cd backend-fastapi && pip install -r requirements-dev.txt && python -m pytest   # 26 tests: chunking, scanned-page detection, threshold refusal, retrieval, index lag, errors
 cd frontend && npm test                                          # 12 tests: auth guard, citation → page jump, stream parser
 ```
 
@@ -275,7 +275,7 @@ Then click a citation chip to show the viewer jumping to that page, and ask some
   service.
 - **Limits:** 20MB and 150 pages per PDF (set by the memory measurement above); one document per
   question (no cross-document search).
-- **One model.** Answers come from Llama 3.1 8B. Small models can still misread a table or misplace
+- **One model.** Answers come from gpt-oss-20b (`GROQ_MODEL`; Groq retired Llama 3.1 8B in 2026). Small models can still misread a table or misplace
   a citation, so the page chips are there to check against.
 - **Relevance threshold is coarse** (see "How retrieval decides what's relevant").
 - **Single instance.** Background processing runs inside the AI service, one document at a time.

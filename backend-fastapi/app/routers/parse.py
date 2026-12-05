@@ -11,7 +11,7 @@ from app.security import require_internal_secret
 from app.services.parser import extract_pages, count_pages, PdfUnreadableError
 from app.services.chunker import chunk_pages
 from app.services.embeddings import embed_texts
-from app.services.vector_store import upsert_chunks, delete_document_chunks
+from app.services.vector_store import upsert_chunks, delete_document_chunks, wait_until_searchable
 
 logger = logging.getLogger("omniinsight.parse")
 router = APIRouter(dependencies=[Depends(require_internal_secret)])
@@ -88,7 +88,10 @@ def _embed_and_store(document_id: str, chunks: list[dict]) -> None:
     vectors = embed_texts([c["text"] for c in chunks])
     # Replace rather than append, so retrying a document never leaves duplicate chunks.
     delete_document_chunks(document_id)
-    upsert_chunks(document_id, chunks, vectors)
+    ids = upsert_chunks(document_id, chunks, vectors)
+    # Report "ready" only once search can see the chunks, or the first question is wrongly refused.
+    if ids and not wait_until_searchable(document_id, ids[-1], vectors[-1]):
+        logger.warning("Chunks of %s not searchable after waiting; reporting ready anyway", document_id)
 
 
 async def _process_document(document_id: str) -> None:

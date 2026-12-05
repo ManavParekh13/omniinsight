@@ -14,7 +14,7 @@ def _required(name: str) -> str:
 MONGO_URI = _required("MONGO_URI")
 MONGO_DB_NAME = os.environ.get("MONGO_DB_NAME", "omniinsight")
 GROQ_API_KEY = _required("GROQ_API_KEY")
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_TIMEOUT_SECONDS = float(os.environ.get("GROQ_TIMEOUT_SECONDS", 30))
 # A fastembed model id. Changing it to a model with a different output size requires changing
 # numDimensions in the Atlas vector index (384 here) and re-processing every document.

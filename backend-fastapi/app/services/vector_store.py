@@ -1,3 +1,5 @@
+import time
+
 from pymongo import MongoClient
 from app.config import MONGO_URI, MONGO_DB_NAME, VECTOR_INDEX_NAME, TOP_K
 
@@ -65,7 +67,8 @@ def check_vector_index() -> dict:
     return {"ok": not problems, "problems": problems}
 
 
-def upsert_chunks(document_id: str, chunks: list[dict], vectors: list[list[float]]):
+def upsert_chunks(document_id: str, chunks: list[dict], vectors: list[list[float]]) -> list:
+    """Inserts the chunks and returns their ids, in insertion order."""
     docs = [
         {
             "document_id": document_id,
@@ -76,8 +79,27 @@ def upsert_chunks(document_id: str, chunks: list[dict], vectors: list[list[float
         }
         for c, vec in zip(chunks, vectors)
     ]
-    if docs:
-        chunks_collection.insert_many(docs)
+    if not docs:
+        return []
+    return list(chunks_collection.insert_many(docs).inserted_ids)
+
+
+def wait_until_searchable(document_id: str, chunk_id, vector: list[float], timeout_s: float = 60,
+                          interval_s: float = 0.5, clock=time.monotonic, sleep=time.sleep) -> bool:
+    """
+    Atlas Search indexes new chunks asynchronously (it tails the oplog), so for a moment after
+    insert_many a $vectorSearch can return nothing and every question is refused. Wait until the
+    given chunk (pass the last one inserted) shows up in a search for its own vector. Returns False
+    on timeout; the chunks still become searchable shortly after.
+    """
+    deadline = clock() + timeout_s
+    while True:
+        hits = similarity_search(document_id, vector, k=10)
+        if any(h["_id"] == chunk_id for h in hits):
+            return True
+        if clock() >= deadline:
+            return False
+        sleep(interval_s)
 
 
 SNIPPET_CHARS = 200
