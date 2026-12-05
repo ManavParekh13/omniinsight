@@ -1,0 +1,13 @@
+{
+  "name": "omniinsight-e2e",
+  "private": true,
+  "description": "Browser smoke test and README media capture (Playwright). Runs against a running stack.",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "capture": "node capture.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}
