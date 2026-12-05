@@ -4,7 +4,10 @@ import logging
 import groq
 from groq import Groq
 
-from app.config import GROQ_API_KEY, GROQ_MODEL, GROQ_TIMEOUT_SECONDS, MIN_RELEVANCE_SCORE, RELEVANCE_MARGIN
+from app.config import (
+    GROQ_API_KEY, GROQ_MAX_TOKENS, GROQ_MODEL, GROQ_REASONING_EFFORT, GROQ_TIMEOUT_SECONDS,
+    MIN_RELEVANCE_SCORE, RELEVANCE_MARGIN,
+)
 
 logger = logging.getLogger("omniinsight.llm")
 
@@ -83,12 +86,19 @@ def stream_answer(question: str, chunks: list[dict]):
             ],
             stream=True,
             temperature=0.2,
-            max_tokens=700,
+            max_tokens=GROQ_MAX_TOKENS,
+            extra_body={"reasoning_effort": GROQ_REASONING_EFFORT} if GROQ_REASONING_EFFORT else None,
         )
+        answered = False
         for chunk in stream:
             delta = chunk.choices[0].delta.content if chunk.choices else None
             if delta:
+                answered = True
                 yield _event({"type": "token", "content": delta})
+        if not answered:
+            # e.g. a reasoning model spent the whole token budget thinking
+            logger.error("Groq returned no answer text")
+            yield _event({"type": "error", "message": "The AI model returned an empty answer. Try again."})
     except Exception as e:  # noqa: BLE001 - every failure becomes a friendly event, not a broken stream
         logger.error("Groq request failed: %s", type(e).__name__)
         yield _event({"type": "error", "message": _friendly_error(e)})

@@ -16,6 +16,11 @@ MONGO_DB_NAME = os.environ.get("MONGO_DB_NAME", "omniinsight")
 GROQ_API_KEY = _required("GROQ_API_KEY")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_TIMEOUT_SECONDS = float(os.environ.get("GROQ_TIMEOUT_SECONDS", 30))
+# Reasoning models (gpt-oss) think before answering, and those tokens count against
+# GROQ_MAX_TOKENS: at the default effort they used up all 700 and the answer came back empty.
+# Set GROQ_REASONING_EFFORT to "" for models that don't accept the parameter.
+GROQ_REASONING_EFFORT = os.environ.get("GROQ_REASONING_EFFORT", "low")
+GROQ_MAX_TOKENS = int(os.environ.get("GROQ_MAX_TOKENS", 1500))
 # A fastembed model id. Changing it to a model with a different output size requires changing
 # numDimensions in the Atlas vector index (384 here) and re-processing every document.
 EMBEDDING_MODEL_NAME = os.environ.get("EMBEDDING_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")

@@ -189,7 +189,7 @@ says exactly what's wrong, and `/health` reports `degraded`.
 
 ```bash
 cd backend-express && npm test                                   # 40 tests: auth, ownership (two users), uploads, delete, retry, stream relay, rate limits
-cd backend-fastapi && pip install -r requirements-dev.txt && python -m pytest   # 27 tests: chunking, scanned-page detection, threshold refusal, retrieval, index lag, errors
+cd backend-fastapi && pip install -r requirements-dev.txt && python -m pytest   # 28 tests: chunking, scanned-page detection, threshold refusal, retrieval, index lag, errors
 cd frontend && npm test                                          # 12 tests: auth guard, citation → page jump, stream parser
 ```
 
@@ -275,7 +275,7 @@ Then click a citation chip to show the viewer jumping to that page, and ask some
   service.
 - **Limits:** 20MB and 150 pages per PDF (set by the memory measurement above); one document per
   question (no cross-document search).
-- **One model.** Answers come from gpt-oss-20b (`GROQ_MODEL`; Groq retired Llama 3.1 8B in 2026). Small models can still misread a table or misplace
+- **One model.** Answers come from gpt-oss-20b (`GROQ_MODEL`; Groq retired Llama 3.1 8B in 2026), with `GROQ_REASONING_EFFORT=low`. Small models can still misread a table or misplace
   a citation, so the page chips are there to check against.
 - **Relevance threshold is coarse** (see "How retrieval decides what's relevant").
 - **Single instance.** Background processing runs inside the AI service, one document at a time.

@@ -56,6 +56,21 @@ def test_streams_sources_then_tokens(monkeypatch):
     assert "[Page 4] The approved budget was $1.84 million." in sent[1]["content"]
 
 
+# Regression: gpt-oss spent the whole token budget on hidden reasoning and the answer was empty.
+def test_reasoning_is_kept_low_and_an_empty_answer_is_an_error(monkeypatch):
+    fake = MagicMock()
+    fake.chat.completions.create.return_value = iter([MagicMock(choices=[MagicMock(delta=MagicMock(content=None))])])
+    monkeypatch.setattr(llm, "_client", fake)
+
+    out = events(llm.stream_answer("Plans?", [hit(5, 0.75)]))
+
+    kwargs = fake.chat.completions.create.call_args.kwargs
+    assert kwargs["extra_body"] == {"reasoning_effort": "low"}
+    assert kwargs["max_tokens"] >= 1500
+    assert [e["type"] for e in out] == ["sources", "error"]
+    assert "empty answer" in out[-1]["message"]
+
+
 def _request():
     return httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
 
