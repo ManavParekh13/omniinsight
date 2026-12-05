@@ -41,6 +41,7 @@ for (let i = 0; i < 60; i++) {
   await snap(1, 150);
   if (await page.getByText("Ready").first().isVisible()) break;
 }
+await page.getByText("Ready").first().waitFor({ timeout: 120000 }); // slower on a free-tier host
 await snap(5);
 await page.screenshot({ path: `${out}/dashboard.png` });
 
@@ -74,10 +75,11 @@ await page.waitForTimeout(250);
 await snap(14, 100);
 await page.screenshot({ path: `${out}/workspace.png` });
 
-// A question the document can't answer
-await input.fill("Who won the 2022 FIFA World Cup?");
+// A question the document can't answer (scores below the threshold, so no sources)
+await input.fill("What is the capital of France?");
 await page.keyboard.press("Enter");
-await page.waitForTimeout(1500);
+await page.getByPlaceholder(/Ask a question/).and(page.locator(":enabled")).waitFor({ timeout: 60000 });
+await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/refusal.png` });
 
 console.log(`frames: ${frame}`);

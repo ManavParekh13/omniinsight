@@ -3,9 +3,15 @@
 Upload a PDF, ask it questions, and get streamed answers that cite their pages. Click a citation and
 the PDF viewer jumps to that page.
 
-**Live demo:** _link added after deployment_ · **Sample document:** [`samples/riverbend-library-2025.pdf`](samples/riverbend-library-2025.pdf)
+**Live demo:** [omniinsight-amber.vercel.app](https://omniinsight-amber.vercel.app) (free tier: the first request after a quiet spell can take up to a minute while the servers wake up) · **Sample document:** [`samples/riverbend-library-2025.pdf`](samples/riverbend-library-2025.pdf)
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Upload a PDF, ask a question, click the citation to jump to the page](docs/demo.gif)
+
+| Answer with a clickable page citation | A question the document can't answer |
+|---|---|
+| ![Answer citing page 4, viewer on page 4](docs/screenshots/workspace.png) | ![Refusal with no sources](docs/screenshots/refusal.png) |
+
+The GIF and screenshots were captured from the live deployment with the real model.
 
 ## Features
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Deployed
+
+- **Live** at https://omniinsight-amber.vercel.app: frontend on Vercel, API and AI service on Render's free tier, MongoDB Atlas M0.
+- **Browser smoke test passes on the live site,** 7 of 7 steps: register, upload, ready, PDF renders, streamed answer with citations, citation jump, reload keeps the session. Answers stream through the Vercel rewrite in pieces rather than arriving all at once.
+- **Added a README GIF and screenshots** captured from the live site with the real model. `e2e/capture.mjs` now waits for "Ready" and for the answer to finish before taking screenshots.
+
 ## Testing with the real model
 
 - **Groq retired `llama-3.1-8b-instant`,** and no Llama chat model is offered any more. The default is now `openai/gpt-oss-20b`. It's an open-weight model; on the sample document it answers correctly, refuses off-topic questions, and quotes injected "ignore previous instructions" text as data rather than obeying it. `GROQ_MODEL` still selects the model.
