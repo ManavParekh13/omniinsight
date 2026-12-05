@@ -30,3 +30,6 @@ e2e/output/
 # Logs
 *.log
 npm-debug.log*
+
+# Vercel CLI link
+.vercel
