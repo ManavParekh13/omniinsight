@@ -47,9 +47,20 @@ def test_health_is_public_and_docs_are_off(monkeypatch):
     import main
 
     monkeypatch.setattr(main, "check_vector_index", lambda: {"ok": True, "problems": []})
-    main._index_status["checked_at"] = 0
+    main._index_status["checked_at"] = None
     assert client.get("/health").json()["status"] == "ok"
     assert client.get("/docs").status_code == 404
+
+
+# Regression: "never checked" was 0, and monotonic() is time since boot, so on a host up for under
+# a minute /health served the stale startup result instead of checking.
+def test_health_checks_the_index_on_a_freshly_booted_host(monkeypatch):
+    import main
+
+    monkeypatch.setattr(main.time, "monotonic", lambda: 5.0)
+    monkeypatch.setattr(main, "check_vector_index", lambda: {"ok": True, "problems": []})
+    main._index_status.update(ok=False, checked_at=None)
+    assert client.get("/health").json()["status"] == "ok"
 
 
 # Regression (bug #8): search returned full chunk text for every hit.

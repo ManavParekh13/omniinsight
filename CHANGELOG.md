@@ -4,6 +4,7 @@
 
 - **Groq retired `llama-3.1-8b-instant`,** and no Llama chat model is offered any more. The default is now `openai/gpt-oss-20b`. It's an open-weight model; on the sample document it answers correctly, refuses off-topic questions, and quotes injected "ignore previous instructions" text as data rather than obeying it. `GROQ_MODEL` still selects the model.
 - **The first question after "Ready" was refused.** Atlas Search indexes new chunks asynchronously, so a search right after the insert returned nothing. FastAPI now reports `ready` only once a vector search finds the document's last chunk (up to 60 seconds). Regression test: `tests/test_vector_store.py`.
+- **`/health` reported a stale "degraded" on a freshly started machine.** "Never checked" was stored as 0, and the clock it's compared with counts from boot, so for the first minute after boot it served the startup result instead of checking. First seen on a fresh CI runner. Regression test in `tests/test_query.py`.
 - **Answers came back as Markdown** (`**bold**`), which the chat panel shows as plain text. The system prompt now asks for plain text with "- " lists.
 
 ## Phase F: presentation

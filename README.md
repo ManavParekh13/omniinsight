@@ -189,7 +189,7 @@ says exactly what's wrong, and `/health` reports `degraded`.
 
 ```bash
 cd backend-express && npm test                                   # 40 tests: auth, ownership (two users), uploads, delete, retry, stream relay, rate limits
-cd backend-fastapi && pip install -r requirements-dev.txt && python -m pytest   # 26 tests: chunking, scanned-page detection, threshold refusal, retrieval, index lag, errors
+cd backend-fastapi && pip install -r requirements-dev.txt && python -m pytest   # 27 tests: chunking, scanned-page detection, threshold refusal, retrieval, index lag, errors
 cd frontend && npm test                                          # 12 tests: auth guard, citation → page jump, stream parser
 ```
 

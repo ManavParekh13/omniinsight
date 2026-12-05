@@ -36,12 +36,14 @@ app.include_router(parse.router)
 app.include_router(query.router)
 
 
-_index_status = {"ok": False, "checked_at": 0.0}
+_index_status = {"ok": False, "checked_at": None}  # None = never checked
 
 
 @app.get("/health")
 def health():
     # Hosts poll this often; re-check the index at most once a minute.
-    if time.monotonic() - _index_status["checked_at"] > 60:
+    # monotonic() counts from boot, so 0 is not a safe "never" value on a freshly started host.
+    checked_at = _index_status["checked_at"]
+    if checked_at is None or time.monotonic() - checked_at > 60:
         _index_status.update(ok=check_vector_index()["ok"], checked_at=time.monotonic())
     return {"status": "ok" if _index_status["ok"] else "degraded", "vectorIndex": {"ok": _index_status["ok"]}}
