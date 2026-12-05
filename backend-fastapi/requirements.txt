@@ -1,0 +1,15 @@
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.7.4
+python-dotenv==1.0.1
+httpx==0.27.0
+pymongo==4.8.0
+pdfplumber==0.11.1
+# pdfminer (pdfplumber's engine) needs cryptography. Pinned because Windows Smart App Control
+# blocks the compiled module of newer releases (51.x), which breaks local dev on Windows.
+cryptography==46.0.3
+PyPDF2==3.0.1
+langchain-text-splitters==0.2.2
+# all-MiniLM-L6-v2 via ONNX Runtime (no PyTorch): fits a 512MB instance.
+fastembed==0.9.1
+groq==0.9.0
