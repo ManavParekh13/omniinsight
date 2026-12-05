@@ -1,0 +1,55 @@
+# Render Blueprint: the Express API and the FastAPI AI service, both on the free plan.
+# Deploy with Render → New → Blueprint → this repo. Values marked `sync: false` are entered in the
+# Render dashboard (never committed). See README → "Deploy".
+services:
+  - type: web
+    name: omniinsight-api
+    runtime: node
+    plan: free
+    rootDir: backend-express
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Requests arrive via Vercel's /api rewrite and then Render's proxy: two hops.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: COOKIE_SAMESITE
+        value: strict
+      - key: MONGO_DB_NAME
+        value: omniinsight
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: INTERNAL_API_SECRET
+        sync: false
+      - key: FASTAPI_URL
+        sync: false # e.g. https://omniinsight-ai.onrender.com
+      - key: FRONTEND_URL
+        sync: false # e.g. https://omniinsight.vercel.app
+
+  - type: web
+    name: omniinsight-ai
+    runtime: docker
+    plan: free
+    rootDir: backend-fastapi
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_DB_NAME
+        value: omniinsight
+      - key: MONGO_URI
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: INTERNAL_API_SECRET
+        sync: false # must equal the API's INTERNAL_API_SECRET
+      - key: EXPRESS_INTERNAL_URL
+        sync: false # e.g. https://omniinsight-api.onrender.com
